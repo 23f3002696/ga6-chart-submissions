@@ -1,0 +1,16 @@
+Open your assigned Daily revenue chart. For D01 through D12, click the matching date button, wait for its USD label and a new loaded image with alt text Exact revenue shown in digits. Save each Playwright element screenshot at native scale as D01.png through D12.png. Run the Python script below with Pillow and the screenshot directory as argument. Each digit uses a 5 by 7 bitmap. Pair the resulting values with the displayed Assignment ID in report.json.
+
+from PIL import Image
+from pathlib import Path
+def glyphs(path):
+ im=Image.open(path).convert('L')
+ return [tuple(sum((im.getpixel((5+18*i+3*x,8+3*y))<128)<<(4-x) for x in range(5)) for y in range(7)) for i in range((im.width-7)//18)]
+digits={(4,12,4,4,4,4,14):'1',(31,1,2,4,8,8,8):'7',(31,16,16,30,1,1,30):'5',(14,17,1,2,4,8,31):'2',(14,17,17,14,17,17,14):'8',(14,16,16,30,17,17,14):'6',(14,17,17,15,1,1,14):'9',(2,6,10,18,31,2,2):'4',(30,1,1,14,1,1,30):'3'}
+import json,sys
+values={}
+for n in range(1,13):
+ key='D%02d'%n
+ shapes=glyphs(Path(sys.argv[1])/(key+'.png'))
+ assert len(shapes)==5
+ values[key]=int(''.join(digits[g] for g in shapes))
+print(json.dumps(values))
